@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2856e8ed3cb46f44999dfb911ba54b5, type: 3}
+  m_Name: Bot_Regular
+  m_EditorClassIdentifier: Assembly-CSharp::BotProfile
+  displayName: Regular
+  maxHealth: 100
+  walkSpeed: 2.5
+  runSpeed: 4.6
+  sightRange: 28
+  sightAngle: 95
+  hearingRange: 24
+  reactionTime: 0.45
+  attackRange: 22
+  accuracy: 0.6
+  burstLength: 4
+  burstPause: 1.0
+  weaponData: {fileID: 11400000, guid: 3f559d82c6b18574bac2d1a8cb95edbc, type: 2}

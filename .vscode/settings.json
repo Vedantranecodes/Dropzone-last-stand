@@ -1,3 +1,5 @@
+
+
 {
     "files.exclude": {
         "**/.DS_Store": true,
@@ -70,3 +72,4 @@
     "dotnet.defaultSolution": "DropzoneLastStand.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
+
