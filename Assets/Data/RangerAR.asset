@@ -15,6 +15,7 @@ MonoBehaviour:
   weaponName: Ranger AR
   fireMode: 0
   ammoType: 1
+  weaponType: 1
   damage: 24
   fireRate: 8
   range: 120
@@ -24,3 +25,4 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 2
   pickupPrefab: {fileID: 100001, guid: 1ff5891bad2a2cc4ba1be4d96145b179, type: 3}
+  heldModelPrefab: {fileID: 5896149449430018280, guid: 1eba457e40179b343b68279d44f28b9c, type: 3}

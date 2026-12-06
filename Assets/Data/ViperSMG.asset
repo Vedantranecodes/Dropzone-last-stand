@@ -15,6 +15,7 @@ MonoBehaviour:
   weaponName: Viper SMG
   fireMode: 0
   ammoType: 0
+  weaponType: 2
   damage: 14
   fireRate: 13
   range: 75
@@ -24,3 +25,4 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.6
   pickupPrefab: {fileID: 100001, guid: e3a266de428009945936a68854e9777e, type: 3}
+  heldModelPrefab: {fileID: 6769684835925133937, guid: 2aa783786b281364cb5e32b3b7f14a5e, type: 3}

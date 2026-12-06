@@ -15,6 +15,8 @@ public class WeaponData : ScriptableObject
     public string weaponName = "Ranger AR";
     public FireMode fireMode = FireMode.Auto;
     public AmmoType ammoType = AmmoType.Medium;
+    [Tooltip("0 = Unarmed, 1 = Rifle/AR, 2 = SMG, 3 = Shotgun")]
+    public int weaponType = 1;
 
     [Header("Combat Stats")]
     [Min(0f)] public float damage = 24f;
@@ -31,6 +33,7 @@ public class WeaponData : ScriptableObject
     [Min(1)] public int magazineSize = 30;
     [Min(0f)] public float reloadTime = 2f;
 
-    [Header("World Pickup")]
+    [Header("Prefabs")]
     public GameObject pickupPrefab;
+    public GameObject heldModelPrefab;
 }

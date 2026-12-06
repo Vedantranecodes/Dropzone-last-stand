@@ -51,11 +51,6 @@ public class BotBrain : MonoBehaviour
     float reactionTimer;
     float lostSightTimer;
     float investigateWaitTimer;
-
-    bool isTipping;
-    float tipTimer;
-    Quaternion tipStartRot;
-    Quaternion tipEndRot;
     float cleanupTimer;
 
     void Awake()
@@ -423,10 +418,6 @@ public class BotBrain : MonoBehaviour
                 cachedColliders[i].enabled = false;
         }
 
-        isTipping = true;
-        tipTimer = 0f;
-        tipStartRot = transform.rotation;
-        tipEndRot = transform.rotation * Quaternion.Euler(90f, 0f, 0f);
         cleanupTimer = 5f;
 
         DropRandomLoot();
@@ -435,15 +426,6 @@ public class BotBrain : MonoBehaviour
 
     void UpdateDeathVisuals()
     {
-        if (isTipping)
-        {
-            tipTimer += Time.deltaTime;
-            float t = Mathf.Clamp01(tipTimer / 0.3f);
-            transform.rotation = Quaternion.Slerp(tipStartRot, tipEndRot, t);
-            if (t >= 1f)
-                isTipping = false;
-        }
-
         cleanupTimer -= Time.deltaTime;
         if (cleanupTimer <= 0f)
             Destroy(gameObject);

@@ -1,8 +1,11 @@
+using System;
 using UnityEngine;
 
 // DROPZONE: LAST STAND - Handles bot hitscan burst firing, reload pauses, and tracers (no decisions).
 public class BotShooter : MonoBehaviour
 {
+    public event Action OnFired;
+    public bool IsReloading => isReloading;
     [Header("Setup")]
     public Transform muzzlePoint;
     public LayerMask hitMask = ~0;
@@ -47,11 +50,47 @@ public class BotShooter : MonoBehaviour
         }
     }
 
+    GameObject spawnedHeldModel;
+
     public void Configure(BotProfile botProfile)
     {
         profile = botProfile;
         weaponData = botProfile != null ? botProfile.weaponData : null;
+        SetupHeldWeaponModel();
         ResetShooter();
+    }
+
+    void SetupHeldWeaponModel()
+    {
+        if (spawnedHeldModel != null)
+        {
+            Destroy(spawnedHeldModel);
+            spawnedHeldModel = null;
+        }
+
+        if (weaponData == null || weaponData.heldModelPrefab == null)
+            return;
+
+        Animator anim = GetComponentInChildren<Animator>();
+        if (anim == null || !anim.isHuman)
+            return;
+
+        Transform rightHand = anim.GetBoneTransform(HumanBodyBones.RightHand);
+        if (rightHand == null)
+            return;
+
+        Transform socket = rightHand.Find("WeaponSocket");
+        if (socket == null)
+        {
+            GameObject socketGo = new GameObject("WeaponSocket");
+            socketGo.transform.SetParent(rightHand, false);
+            socket = socketGo.transform;
+        }
+
+        spawnedHeldModel = Instantiate(weaponData.heldModelPrefab, socket, false);
+        Transform muzzle = spawnedHeldModel.transform.Find("MuzzlePoint");
+        if (muzzle != null)
+            muzzlePoint = muzzle;
     }
 
     public void ResetShooter()
@@ -125,7 +164,7 @@ public class BotShooter : MonoBehaviour
 
         // Aim error increases with lower accuracy and longer distance
         float maxErrorDegrees = Mathf.Lerp(11f, 0.8f, profile.accuracy) * Mathf.Clamp(distance / 20f, 0.6f, 1.8f);
-        Vector2 spread = Random.insideUnitCircle * maxErrorDegrees;
+        Vector2 spread = UnityEngine.Random.insideUnitCircle * maxErrorDegrees;
         Quaternion spreadRot = Quaternion.AngleAxis(spread.x, transform.up) * Quaternion.AngleAxis(spread.y, transform.right);
         Vector3 shotDir = spreadRot * baseDir;
 
@@ -135,14 +174,22 @@ public class BotShooter : MonoBehaviour
         {
             endPoint = closestHit.point;
 
-            IDamageable damageable = closestHit.collider.GetComponentInParent<IDamageable>();
-            if (damageable != null)
-                damageable.TakeDamage(weaponData.damage);
+            if (closestHit.collider.TryGetComponent(out HitZone hitZone))
+            {
+                hitZone.ApplyDamage(weaponData.damage);
+            }
+            else
+            {
+                IDamageable damageable = closestHit.collider.GetComponentInParent<IDamageable>();
+                if (damageable != null)
+                    damageable.TakeDamage(weaponData.damage);
+            }
 
             PlayHitSpark(closestHit.point, closestHit.normal);
         }
 
         ShowTracer(startPoint, endPoint);
+        OnFired?.Invoke();
     }
 
     bool TryGetClosestHit(Vector3 origin, Vector3 direction, float maxDistance, out RaycastHit closestHit)
@@ -160,6 +207,9 @@ public class BotShooter : MonoBehaviour
 
         for (int i = 0; i < hitCount; i++)
         {
+            if (hitBuffer[i].collider is CharacterController)
+                continue;
+
             Transform hitTransform = hitBuffer[i].transform;
             if (hitTransform == ownerRoot || hitTransform.IsChildOf(ownerRoot))
                 continue;

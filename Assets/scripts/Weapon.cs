@@ -5,6 +5,7 @@ using UnityEngine;
 public class Weapon : MonoBehaviour
 {
     public static event Action<Vector3> OnWeaponFired;
+    public event Action OnFired;
 
     const int MaxTracerLines = 8;
 
@@ -23,7 +24,7 @@ public class Weapon : MonoBehaviour
 
     readonly LineRenderer[] tracerLines = new LineRenderer[MaxTracerLines];
     ParticleSystem sparkParticles;
-    PlayerController playerController;
+    ThirdPersonCamera thirdPersonCamera;
     Transform ownerRoot;
     float nextFireTime;
     float tracerTimer;
@@ -36,7 +37,7 @@ public class Weapon : MonoBehaviour
     void Awake()
     {
         ownerRoot = transform.root;
-        playerController = GetComponentInParent<PlayerController>();
+        thirdPersonCamera = FindAnyObjectByType<ThirdPersonCamera>();
 
         if (aimCamera == null && Camera.main != null)
             aimCamera = Camera.main;
@@ -83,9 +84,14 @@ public class Weapon : MonoBehaviour
             return false;
 
         Ray aimRay = aimCamera.ViewportPointToRay(ScreenCenter);
+        // Advance ray origin along camera forward to be level with the player (never hits behind player)
+        float forwardOffset = Vector3.Dot(ownerRoot.position - aimRay.origin, aimRay.direction);
+        if (forwardOffset > 0f)
+            aimRay.origin += aimRay.direction * forwardOffset;
+
         Vector3 startPoint = muzzlePoint != null
             ? muzzlePoint.position
-            : transform.position + Vector3.up * 0.5f + transform.forward * 0.5f;
+            : ownerRoot.position + Vector3.up * 0.35f + ownerRoot.forward * 0.4f;
 
         int pellets = Mathf.Max(1, data.pelletCount);
         HideTracers();
@@ -101,12 +107,25 @@ public class Weapon : MonoBehaviour
             {
                 endPoint = closestHit.point;
 
-                IDamageable damageable = closestHit.collider.GetComponentInParent<IDamageable>();
-                if (damageable != null)
-                    damageable.TakeDamage(data.damage);
+                if (closestHit.collider.TryGetComponent(out HitZone hitZone))
+                {
+                    hitZone.ApplyDamage(data.damage);
+                }
+                else
+                {
+                    IDamageable damageable = closestHit.collider.GetComponentInParent<IDamageable>();
+                    if (damageable != null)
+                        damageable.TakeDamage(data.damage);
+                }
 
                 PlayHitSpark(closestHit.point, closestHit.normal);
             }
+
+            // Shorten tracer if an obstacle blocks the line from muzzle to hit point
+            Vector3 muzzleToEnd = endPoint - startPoint;
+            float tracerDist = muzzleToEnd.magnitude;
+            if (tracerDist > 0.05f && TryGetClosestHit(new Ray(startPoint, muzzleToEnd / tracerDist), tracerDist - 0.02f, out RaycastHit blockHit))
+                endPoint = blockHit.point;
 
             if (i < activeTracerCount)
                 ShowTracerAt(i, startPoint, endPoint);
@@ -114,9 +133,12 @@ public class Weapon : MonoBehaviour
 
         tracerTimer = tracerDuration;
 
-        if (playerController != null && data.recoilKick > 0f)
-            playerController.AddRecoil(data.recoilKick);
+        if (thirdPersonCamera == null)
+            thirdPersonCamera = FindAnyObjectByType<ThirdPersonCamera>();
+        if (thirdPersonCamera != null && data.recoilKick > 0f)
+            thirdPersonCamera.AddRecoil(data.recoilKick);
 
+        OnFired?.Invoke();
         OnWeaponFired?.Invoke(transform.position);
         return true;
     }
@@ -146,6 +168,9 @@ public class Weapon : MonoBehaviour
 
         for (int i = 0; i < hitCount; i++)
         {
+            if (hitBuffer[i].collider is CharacterController)
+                continue;
+
             Transform hitTransform = hitBuffer[i].transform;
             if (hitTransform == ownerRoot || hitTransform.IsChildOf(ownerRoot))
                 continue;

@@ -15,6 +15,7 @@ MonoBehaviour:
   weaponName: Hammer Shotgun
   fireMode: 1
   ammoType: 2
+  weaponType: 3
   damage: 18
   fireRate: 1.4
   range: 28
@@ -24,3 +25,4 @@ MonoBehaviour:
   magazineSize: 5
   reloadTime: 2.8
   pickupPrefab: {fileID: 100001, guid: 45209d8b0da49904f8fd1eddd27ac036, type: 3}
+  heldModelPrefab: {fileID: 3864020137673246870, guid: 44075073f369418499b2853c18575286, type: 3}
