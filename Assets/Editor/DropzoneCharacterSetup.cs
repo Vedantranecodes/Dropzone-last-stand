@@ -503,11 +503,12 @@ public static class DropzoneCharacterSetup
 
         // Keep third-person camera ignoring HitZone layer as well
         int hitZoneLayer = LayerMask.NameToLayer("HitZone");
-        if (hitZoneLayer >= 0)
+        ThirdPersonCamera tppCam = Object.FindAnyObjectByType<ThirdPersonCamera>();
+        if (hitZoneLayer >= 0 && tppCam != null)
         {
-            Undo.RecordObject(player, "Exclude HitZone From Camera Mask");
-            player.cameraCollisionMask &= ~(1 << hitZoneLayer);
-            EditorUtility.SetDirty(player);
+            Undo.RecordObject(tppCam, "Exclude HitZone From Camera Mask");
+            tppCam.collisionMask &= ~(1 << hitZoneLayer);
+            EditorUtility.SetDirty(tppCam);
         }
     }
 
