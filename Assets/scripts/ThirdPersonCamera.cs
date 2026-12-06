@@ -78,7 +78,31 @@ public class ThirdPersonCamera : MonoBehaviour
         if (target != null)
         {
             ownerRoot = target.root;
+            yaw = ownerRoot.eulerAngles.y;
             smoothedTargetPos = target.position;
+            SnapToTarget();
+        }
+    }
+
+    public void SnapToTarget()
+    {
+        if (target == null) return;
+
+        ownerRoot = target.root;
+        yaw = ownerRoot.eulerAngles.y;
+        smoothedTargetPos = target.position;
+        Quaternion rigRotation = Quaternion.Euler(Mathf.Clamp(pitch, minPitch, maxPitch), yaw, 0f);
+        Vector3 desiredWorldPos = smoothedTargetPos + rigRotation * new Vector3(shoulderOffset, 0f, -distance);
+        currentCollisionRatio = ComputeCollisionRatio(smoothedTargetPos, desiredWorldPos);
+
+        transform.SetPositionAndRotation(
+            Vector3.Lerp(smoothedTargetPos, desiredWorldPos, currentCollisionRatio),
+            rigRotation);
+
+        if (cameraTransform != null && cameraTransform.parent == transform)
+        {
+            cameraTransform.localPosition = Vector3.zero;
+            cameraTransform.localRotation = Quaternion.identity;
         }
     }
 

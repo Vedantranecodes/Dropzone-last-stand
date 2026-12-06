@@ -46,6 +46,47 @@ public class PlayerController : MonoBehaviour
     {
         if (thirdPersonCamera == null)
             thirdPersonCamera = FindAnyObjectByType<ThirdPersonCamera>();
+
+        // Runtime safety net if Dropzone > Fix Third Person Camera has not been saved into the scene yet
+        if (thirdPersonCamera == null)
+            EnsureRuntimeCameraRig();
+    }
+
+    void EnsureRuntimeCameraRig()
+    {
+        Camera mainCam = Camera.main;
+        if (mainCam == null) return;
+
+        Transform camTarget = transform.Find("CameraTarget");
+        if (camTarget == null)
+        {
+            GameObject targetGo = new GameObject("CameraTarget");
+            targetGo.transform.SetParent(transform, false);
+            targetGo.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            camTarget = targetGo.transform;
+        }
+
+        GameObject rigGo = new GameObject("CameraRig");
+        ThirdPersonCamera tpp = rigGo.AddComponent<ThirdPersonCamera>();
+        tpp.target = camTarget;
+
+        int hitZoneLayer = LayerMask.NameToLayer("HitZone");
+        int uiLayer = LayerMask.NameToLayer("UI");
+        int mask = ~0;
+        if (hitZoneLayer >= 0) mask &= ~(1 << hitZoneLayer);
+        if (uiLayer >= 0) mask &= ~(1 << uiLayer);
+        tpp.collisionMask = mask;
+
+        mainCam.transform.SetParent(rigGo.transform, false);
+        mainCam.transform.localPosition = Vector3.zero;
+        mainCam.transform.localRotation = Quaternion.identity;
+        tpp.cameraTransform = mainCam.transform;
+        tpp.SnapToTarget();
+
+        thirdPersonCamera = tpp;
+
+        if (playerWeapon != null && playerWeapon.aimCamera == null)
+            playerWeapon.aimCamera = mainCam;
     }
 
     void OnEnable()

@@ -94,6 +94,7 @@ public static class DropzoneCameraSetup
 
         tppCam.target = targetTransform;
         tppCam.cameraTransform = mainCam.transform;
+        tppCam.SnapToTarget();
         EditorUtility.SetDirty(tppCam);
         summary.AppendLine("- Built CameraRig at root, set CameraTarget at shoulder height (1.6m above feet), and parented Main Camera to CameraRig.");
 
